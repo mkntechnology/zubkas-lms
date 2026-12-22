@@ -95,8 +95,8 @@ interface EnrollmentRaw {
   course_id: string;
   join_date: string;
   status: EnrollmentStatus;
-  profiles: { full_name: string | null; email: string | null }[] | null;
-  courses: { title: string }[] | null;
+  profiles: { full_name: string | null; email: string | null } | null;
+  courses: { title: string } | null;
 }
 
 export async function fetchStudentProgressRows(): Promise<StudentProgressRow[]> {
@@ -109,7 +109,7 @@ export async function fetchStudentProgressRows(): Promise<StudentProgressRow[]> 
     );
   throwIfError(error);
 
-  const enrollments = (data ?? []) as EnrollmentRaw[];
+  const enrollments = (data ?? []) as unknown as EnrollmentRaw[];
 
   const { data: topicsData, error: topicsError } = await supabase
     .from('topics')
@@ -142,10 +142,10 @@ export async function fetchStudentProgressRows(): Promise<StudentProgressRow[]> 
   return enrollments.map((e) => ({
     enrollment_id: e.id,
     student_id: e.student_id,
-    student_name: e.profiles?.[0]?.full_name ?? null,
-    student_email: e.profiles?.[0]?.email ?? null,
+    student_name: e.profiles?.full_name ?? null,
+    student_email: e.profiles?.email ?? null,
     course_id: e.course_id,
-    course_title: e.courses?.[0]?.title ?? null,
+    course_title: e.courses?.title ?? null,
     join_date: e.join_date,
     status: e.status,
     total_topics: topicTotals.get(e.course_id) ?? 0,

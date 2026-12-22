@@ -12,8 +12,8 @@ interface RawEnrollmentRow {
   join_date: string;
   status: EnrollmentStatus;
   created_at: string;
-  profiles: { full_name: string | null; email: string | null }[] | null;
-  courses: { title: string }[] | null;
+  profiles: { full_name: string | null; email: string | null } | null;
+  courses: { title: string } | null;
 }
 
 export async function fetchEnrollments(): Promise<EnrollmentWithDetails[]> {
@@ -29,7 +29,7 @@ export async function fetchEnrollments(): Promise<EnrollmentWithDetails[]> {
   throwIfError(error);
 
   return (data ?? []).map((row) => {
-    const r = row as RawEnrollmentRow;
+    const r = row as unknown as RawEnrollmentRow;
     return {
       id: r.id,
       student_id: r.student_id,
@@ -37,9 +37,9 @@ export async function fetchEnrollments(): Promise<EnrollmentWithDetails[]> {
       join_date: r.join_date,
       status: r.status,
       created_at: r.created_at,
-      student_name: r.profiles?.[0]?.full_name ?? null,
-      student_email: r.profiles?.[0]?.email ?? null,
-      course_title: r.courses?.[0]?.title ?? null,
+      student_name: r.profiles?.full_name ?? null,
+      student_email: r.profiles?.email ?? null,
+      course_title: r.courses?.title ?? null,
     };
   });
 }
@@ -105,14 +105,21 @@ export async function createStudentAccount(
   if (!session) throw new Error('Your session has expired. Please sign in again.');
 
   const functionUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-student`;
-  const response = await fetch(functionUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${session.access_token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
+  try {
+    response = await fetch(functionUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(
+      'Could not reach the student creation service. Check your internet connection and try again.',
+    );
+  }
 
   const body: unknown = await response.json().catch(() => null);
   const message =

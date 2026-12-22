@@ -1,8 +1,8 @@
 export type DelayStatus = 'ahead' | 'on-track' | 'slightly-delayed' | 'critically-delayed';
 
 export interface DelayInfo {
-  expectedDay: number | null;
-  delayDays: number | null;
+  expectedDay: number;
+  delayDays: number;
   delayStatus: DelayStatus;
   label: string;
   badgeClasses: string;

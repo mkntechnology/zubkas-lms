@@ -19,7 +19,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['Noto Serif Ethiopic', 'serif'],
       },
     },
   },

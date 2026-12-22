@@ -9,6 +9,7 @@ import CoursesPage from '@/pages/CoursesPage';
 import StudentsPage from '@/pages/StudentsPage';
 import HolidaysPage from '@/pages/HolidaysPage';
 import ProgressTrackerPage from '@/pages/ProgressTrackerPage';
+import SettingsPage from '@/pages/SettingsPage';
 import AppShell from '@/components/AppShell';
 
 function InnerApp() {
@@ -42,8 +43,10 @@ function InnerApp() {
         <HolidaysPage />
       ) : role === 'admin' && section === 'Progress Tracker' ? (
         <ProgressTrackerPage />
+      ) : role === 'admin' && section === 'Settings' ? (
+        <SettingsPage />
       ) : (
-        <Dashboard section={section} />
+        <Dashboard onGoToProgressTracker={() => setActiveSection('Progress Tracker')} />
       )}
     </AppShell>
   );
