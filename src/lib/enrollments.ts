@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase, createSecondaryClient } from '@/lib/supabase';
 import type { EnrollmentStatus, EnrollmentWithDetails } from '@/lib/types';
 
 function throwIfError(error: { message: string } | null) {
@@ -99,44 +99,27 @@ export async function createStudentAccount(
 ): Promise<string> {
   if (!supabase) throw new Error('Supabase is not configured.');
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) throw new Error('Your session has expired. Please sign in again.');
+  // Sign the student up through a throwaway client so the admin's session in
+  // the main client is untouched.
+  const secondary = createSecondaryClient();
+  const { data, error } = await secondary.auth.signUp({
+    email: payload.email,
+    password: payload.password,
+    options: {
+      data: { full_name: payload.full_name },
+      emailRedirectTo: window.location.origin,
+    },
+  });
 
-  const functionUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-student`;
-  let response: Response;
-  try {
-    response = await fetch(functionUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    throw new Error(
-      'Could not reach the student creation service. Check your internet connection and try again.',
-    );
+  if (error) {
+    if (error.status === 422 || /already registered/i.test(error.message)) {
+      throw new Error('A user with this email already exists.');
+    }
+    throw new Error(error.message);
+  }
+  if (!data.user) {
+    throw new Error('Could not create the student account. Please try again.');
   }
 
-  const body: unknown = await response.json().catch(() => null);
-  const message =
-    body && typeof body === 'object' && 'error' in body
-      ? String((body as { error: unknown }).error)
-      : null;
-
-  if (!response.ok) {
-    throw new Error(message || `Could not create the student account (status ${response.status}).`);
-  }
-  if (
-    !body ||
-    typeof body !== 'object' ||
-    !('user_id' in body) ||
-    typeof (body as { user_id: unknown }).user_id !== 'string'
-  ) {
-    throw new Error('Unexpected response while creating the student account.');
-  }
-  return (body as { user_id: string }).user_id;
+  return data.user.id;
 }

@@ -1,9 +1,5 @@
 create_client = true
 
-[functions.create-student]
-verify_jwt = false
-entrypoint = "./functions/create-student/index.ts"
-
 [functions.bootstrap-admin]
 verify_jwt = false
 entrypoint = "./functions/bootstrap-admin/index.ts"
