@@ -4,6 +4,7 @@ export interface Profile {
   id: string;
   role: Role;
   full_name: string | null;
+  email: string | null;
   created_at: string;
 }
 
@@ -37,4 +38,18 @@ export interface Topic {
 
 export interface CourseWithStats extends Course {
   topic_count: number;
+}
+
+export type EnrollmentStatus = 'active' | 'completed' | 'dropped';
+
+export interface EnrollmentWithDetails {
+  id: string;
+  student_id: string;
+  course_id: string;
+  join_date: string;
+  status: EnrollmentStatus;
+  created_at: string;
+  student_name: string | null;
+  student_email: string | null;
+  course_title: string | null;
 }

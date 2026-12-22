@@ -1,0 +1,13 @@
+{
+  "projectId": "73868000",
+  "functions": {
+    "create-student": {
+      "hasChanged": false,
+      "hash": "0470a8c434bd9dc9e45aecc39822964309823732b3e3eb63abc0251f7ce7b90c"
+    },
+    "bootstrap-admin": {
+      "hasChanged": false,
+      "hash": "c96d3cdbb17a3aaf0899c8c0b3d141167c1c0b366b0447cb459f0565d64dab7d"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+create_client = true
+
+[functions.create-student]
+verify_jwt = false

@@ -6,6 +6,9 @@ import Login from '@/pages/Login';
 import ConfigError from '@/pages/ConfigError';
 import Dashboard from '@/pages/Dashboard';
 import CoursesPage from '@/pages/CoursesPage';
+import StudentsPage from '@/pages/StudentsPage';
+import HolidaysPage from '@/pages/HolidaysPage';
+import ProgressTrackerPage from '@/pages/ProgressTrackerPage';
 import AppShell from '@/components/AppShell';
 
 function InnerApp() {
@@ -33,6 +36,12 @@ function InnerApp() {
     <AppShell activePath={section} onNavigate={setActiveSection}>
       {role === 'admin' && section === 'Courses' ? (
         <CoursesPage />
+      ) : role === 'admin' && section === 'Students' ? (
+        <StudentsPage />
+      ) : role === 'admin' && section === 'Holidays' ? (
+        <HolidaysPage />
+      ) : role === 'admin' && section === 'Progress Tracker' ? (
+        <ProgressTrackerPage />
       ) : (
         <Dashboard section={section} />
       )}
